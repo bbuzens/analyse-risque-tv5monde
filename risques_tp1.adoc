@@ -1,0 +1,287 @@
+:kroki-server-url: http://localhost:8000
+:kroki-default-format: png
+
+= Analyse de risque de l'incident TV5Monde : biens essentiels et biens supports
+Benoît Buzens <benoit.buzens@gmail.com>
+v1.0, 2026-09-10
+:toc:
+
+Ce document présente les éléments établis dans le cadre du TP1 du cours d'analyse de risques. Il détaille les différentes étapes de l'analyse, les méthodes utilisées, ainsi que les résultats obtenus.
+
+== Énoncé
+
+L’ANSSI a présenté au SSTIC 2017 un retour d’expérience de son intervention à la suite de l’incident survenu chez TV5 Monde en avril 2015. Les intervenants de l’ANSSI y détaillent des informations sur le SI de l’entreprise.
+
+Vidéo de l'intervention : https://www.sstic.org/2017/presentation/2017_cloture/[Retour technique de l'incident de TV5Monde]
+
+[.underline]#Exercice# : Rédiger une synthèse de l’intervention en suivant la trame
+ci-dessous. Pour chaque point, justifier la réponse.
+
+. Présenter les :
+.. Biens essentiels de l’organisation
+.. Événements redoutés
+. Identifier les :
+.. Biens supports
+.. Mesures existantes
+.. Vulnérabilités
+. Associer les mesures existantes et vulnérabilités aux biens supports
+. Réaliser un schéma des biens supports du système
+
+== Rappels des définitions
+
+* **Bien essentiel** : information ou un processus jugé important pour l'organisme et pour lequel un besoin de sécurité doit être exprimé
+* **Bien support** : entité sur laquelle reposent les biens essentiels (systèmes, organisations, locaux ; d'après source https://ssi.univ-lille.fr/fileadmin/user_upload/ssi/documents/EBIOS-2-BasesDeConnaissances-2010-01-25.pdf[Base de connaissances EBIOS 2010])
+* **Événement redouté** : atteinte à un critère de sécurité
+d’un bien essentiel
+* **Mesure existante** : mesures de sécurité déjà mises en œuvre
+* **Vulnérabilité** : faiblesse d'un bien support qui pourrait être exploitée par un acteur malveillant
+
+== Retranscription du flux de valeur métier
+
+
+[mermaid]
+....
+flowchart LR
+    subgraph PS[Production de sujets]
+        PS1[Dépose de nouveaux sujets]
+        PS2[Rédaction des éditoriaux et reportages]
+    end
+
+    subgraph DS[Diffusion de sujets]
+        DS1[Enregistrement des émissions]
+        DS2[Diffusion des émissions<br/>20 chaînes thématiques]
+    end
+
+    subgraph CS[Communication]
+        CS1[Communication sur les réseaux sociaux<br/>YouTube, Twitter, Facebook]
+        CS2[Communication institutionnelle sur le site web]
+    end
+
+    PS1 --sujets--> PS2
+    PS2 --> DS1
+    DS1 --> DS2
+    PS2 --articles--> CS1
+    DS1 --contenus multimédia--> CS1
+....
+
+== Biens essentiels
+
+.Inventaire des biens essentiels
+[options="header", cols="1,3,6"]
+|===
+| Id          | Bien essentiel                                      | Justification
+| BE1         | Processus de production d'information               | Le processus de production d'information est essentiel pour assurer la continuité des activités de l'organisation et la diffusion d'informations fiables et pertinentes.
+| BE2         | Diffusion d'information télévisée                   | La diffusion d'information télévisée est un bien essentiel car elle constitue le principal moyen de communication avec le public et assure la visibilité de l'organisation. Une interruption peut induire la perte d'un canal de diffusion.
+| BE3         | Communication d'information sur les réseaux sociaux | La communication sur les réseaux sociaux est essentielle pour maintenir l'engagement du public et la réputation de l'organisation, ainsi que pour diffuser rapidement des informations importantes.
+|===
+
+== Événements redoutés
+.Inventaire des évènements redoutés
+[options="header", cols="2,3,2,4,5,6"]
+|===
+| Id          | Événement redouté                                        | Bien(s) Essentiel(s) | Critère(s) impacté(s) | Justification                                                                                                                                                                                                                                                                                                         | Extraits
+| ER1         | Interruption de la diffusion                             | BE2                  | Disponibilité         | Une interruption de la diffusion peut entraîner une perte de confiance du public et des partenaires, ainsi qu'une atteinte à la réputation de l'organisation. Cela peut également avoir des conséquences financières et opérationnelles importantes.                                                                  | 02:04 : "C'est-à-dire qu'ils avaient cessé la diffusion vers les broadcasters dans le monde de leurs 20 chaînes thématiques, ce qui est l'événement le plus grave qui puisse leur arriver, notamment en termes de business." ; "Et enfin, gardez aussi à l'esprit que TV5 avait des contrats de diffusion avec des distributeurs qui tombent, leurs contrats tombent dès que la chaîne s'est émettre. Donc en gros, ils ont déjà perdu en fait sur des émetteurs satellites le slot qui était attribué à TV5 et ça, ça peut leur coûter extrêmement cher."
+| ER2         | Interruption de la dépose de nouveaux sujets             | BE1                  | Disponibilité         | La perte d'accès au système de dépose de nouveaux sujets peut ralentir la production d'information, affecter la qualité des contenus diffusés et entraîner une perte de compétitivité. Cela peut également avoir un impact sur la satisfaction du public et des partenaires.                                          | 37:12 : "Parce qu'en fait, il faut savoir que depuis que TV5 avait repris le fonctionnement et la diffusion le jeudi soir, donc le lendemain de l'attaque, en fait ils tournaient sur des enregistrements en boucle qu'ils avaient déjà sauvegardés sur leur filer, mais ils ne pouvaient plus rajouter de nouveaux contenus."
+| ER3         | Interruption des communications interne                  | BE1 ; BE2 ; BE3      | Disponibilité         | La perte de la messagerie interne peut perturber la communication entre les équipes, ralentir la prise de décision et affecter la coordination des activités, ce qui peut avoir un impact sur la productivité et l'efficacité de l'organisation. L'ensemble des chaînes de valeur métier peuvent donc être ralenties. | 02:25 : "Et également, ils avaient perdu leur messagerie interne qui les empêchait de communiquer facilement entre eux."
+| ER4         | Défiguration des comptes réseaux sociaux                 | BE3                  | Intégrité             | La défiguration des comptes réseaux sociaux peut nuire à l'image de l'organisation, semer la confusion parmi le public et les partenaires, et compromettre la crédibilité de l'information diffusée. Cela peut également entraîner des réactions négatives et des critiques publiques.                                | 02:14 : "Ils avaient également leur présence sur Internet qui était défigurée."
+| ER5         | Destruction physique de matériels spécifiques            | BE2                  | Disponibilité         | La destruction physique des matériels spécialisés une interruption des services, des délais et des coûts de remplacement élevés.                                                                                                                                                                                      | 49:08 : "On est passé à deux doigts de catastrophes que ce soit la **destruction physique de matériel** qui aurait pu être des pertes assez énormes parce que c'est des choses assez uniques ou la corruption de contenu, publication de contenu illégitime"
+| ER6         | Publication de contenu illégitime                        | BE2 ; BE3            | Intégrité             | La publication de contenu illégitime peut avoir des conséquences juridiques et réglementaires, nuire à la réputation de l'organisation et entraîner des sanctions financières. Cela peut également affecter la confiance du public et des partenaires, ainsi que la crédibilité de l'information diffusée.            | 49:14 : "On est passé à deux doigts de catastrophes que ce soit la destruction physique de matériel qui aurait pu être des pertes assez énormes parce que c'est des choses assez uniques ou la **corruption de contenu, publication de contenu illégitime**"
+|===
+
+
+== Architecture du système d'information
+
+[mermaid]
+....
+flowchart TD
+    Internet((Internet))
+    SrvExt[Poste d'administration externe]
+    FWSecours[Firewall de secours]
+    FWNeuf[Firewall tout neuf]
+    Hub[(Routeur/Switch central)]
+    Postes[Postes clients]
+    RouteurBC[Routeur broadcast]
+    Cloud1((Diffuseur))
+    Cloud2((Diffuseur))
+    Cloud3((Diffuseur))
+    Cloud4((Diffuseur))
+    Cloud5((Diffuseur FreeTV))
+    SW1[Switch]
+    SW2[Switch]
+    SW3[Switch]
+    Srv1[(Serveurs)]
+    Srv2[(Serveurs)]
+    Srv3[(Serveurs)]
+
+    Internet --- FWSecours
+    Internet --- FWNeuf
+    Internet --- SrvExt
+
+    FWSecours --- Hub
+    FWNeuf --- Hub
+
+    Hub --- Postes
+    Hub --- RouteurBC
+    Hub --- SW1
+    Hub --- SW2
+    Hub --- SW3
+    Hub --- Cloud5
+
+    RouteurBC --- Cloud1
+    RouteurBC --- Cloud2
+    RouteurBC --- Cloud3
+    RouteurBC --- Cloud4
+
+    SW1 --- Srv1
+    SW2 --- Srv2
+    SW3 --- Srv3
+....
+
+== Schéma des biens support
+
+.Schéma des biens supports
+[mermaid]
+....
+flowchart TB
+    Internet((Internet))
+
+    subgraph Presta[Site du prestataire]
+        AdminP([BS12 - Prestataire externe])
+        PosteAdm[BS10 - Compte d'administration prestataire]
+        AdminP --> PosteAdm
+    end
+
+    FWS[BS5 - Firewall secondaire]
+    FWP[BS4 - Firewall principal]
+
+    subgraph TV5[Locaux TV5 Monde]
+        Core[BS9 - Routeur/switch central]
+        subgraph Bureau[Zone bureautique]
+            PW[BS8 - Postes Windows]
+            PM[BS8 - Postes Mac]
+            Util([BS13 - Administrateurs internes])
+            Journ([BS14 - Journalistes])
+        end
+        subgraph Srv[Zone serveurs]
+            AD[BS6 - AD/Contrôleur de domaine]
+            ESX[BS11 - Serveurs ESX/VM]
+            Mail[BS1 - Messagerie interne]
+            Wiki[BS2 - Wiki]
+            Multi[BS16 - Serveur multimédia]
+        end
+        RD[BS3 - Routeur de diffusion]
+    end
+
+    Reporter([BS15 - Reporters]) --> Internet
+    PosteAdm -->|BS7 - VPN| Internet
+    Internet --- FWS
+    Internet --- FWP
+    FWS --- Core
+    FWP --- Core
+    Util --> PW
+    Journ --> PM
+    PW --- Core
+    PM --- Core
+    Core --- Srv
+    Core --- RD
+    RD --> Diff1((Diffuseurs))
+    Core --> Diff2((Diffuseur FreeTV))
+....
+
+NOTE: Le schéma est basé sur une déclinaison du schéma d'architecture comme présenté dans le cours.
+Sur cette base, il est incomplet et imprécis.
+Un travail d'affinage mené avec TV5 Monde serait nécessaire pour préciser où placer de nombreux éléments (Robots cam, Reporters, Postes Admin Locaux, etc...)
+
+== Biens Supports
+
+.Inventaire des biens support
+[options="header",cols="1,3,5,6"]
+|===
+| Id   | Bien support                        | Justification                                                                                  | Extrait
+| BS1  | Messagerie Interne                  | Porte les communications internes/externes à TV5 Monde                                         | 02:25 : Et également, ils avaient perdu leur messagerie interne qui les empêchait de communiquer
+| BS2  | Wiki                                | Conserve la connaissance technique et métier du SI TV5 Monde                                   | 22:42 : Maintenant l'attaquant va s'intéresser principalement au wiki de la DSI de TV5
+| BS3  | Réseau de diffusion                 | Equipement spécifique permettant d'émettre à destination des opérateurs de diffusion           | 32:01 : Et leur réseau de diffusion audiovisuelle était constitué d'équipements spécifiques Cisco, d'encodage, multiplexage, etc. Gardait l'esprit aussi
+| BS4  | Firewall principal                  | Filtre les flux à destination du réseau                                                        | 46:20 : on repère leur pare-feu tout neuf
+| BS5  | Firewall secondaire                 | Accès de secours utilisé par le prestataire externe                                            | 46:50.320 : Et là on découvre des petits ajouts, donc vous remarquez qu'il y a un deuxième pare-feu qui vient d'apparaître et en l'occurrence ça vient de la part d'un prestataire d'infogérance du réseau et notamment du pare-feu principal qui avait peur de s'enfermer dehors et de scier sa branche en faisant une fausse manip sur le pare-feu principal
+| BS6  | AD/Contrôleur de domaine            | Gère les accès et autorisation au SI de TV5 Monde                                              | 52:55 : Active Directory Control Path qui est l'outil qu'on utilise ici pour récupérer toute la base de données de l'Actif Directory et graffer les permissions
+| BS7  | VPN                                 | Sécurise l'accès au réseau par le prestataire                                                  | 55:47 : L'administration était possible depuis un vpn IPSec qui lui n'était authentifié que par un mot de passe simple
+| BS8  | Postes de travail                   | Permet de se connecter au SI au sein des locaux de TV5 Monde                                   | 31:39 : Il y a quelques centaines de postes Windows. Ce qui est notable, c'est qu'il y a une sacrée prédominance des MAC qui sont déclarés dans l'active directory et c'est quelque chose d'assez inhabituel
+| BS9  | Switchs/routeurs(firmware)          | Distribue les communications réseau au sein du SI                                              | 28:14 :  C'est une dernière vérification, une connexion sur les routers et les switches et l'attaquant va émettre un certain nombre de commandes.
+| BS10 | Compte d'administration prestataire | Permet l'accès au réseau TV5 Monde et son administration                                       | 55:47 : L'administration était possible depuis un vpn IPSec qui lui n'était authentifié que par un mot de passe simple
+| BS11 | Serveurs ESX/VM                     | Permet de gérer et créer des serveurs virtuels au sein du SI                                   | 29:19 : L'attaquant va supprimer un certain nombre de machines virtuelles de TV5 sur leur ESX
+| BS12 | Prestataire Externe                 | Administre le SI TV5 Monde                                                                     | 32:35 : C'était 3 à 6 auditeurs avec du soutien à distance pour l'analyse des données, des entretiens avec les administrateurs et leurs nombreux prestataires.
+| BS13 | Administrateurs internes            | Supervisent l'administration du SI par le prestataire et maintiennent une connaissance interne | 32:35 : C'était 3 à 6 auditeurs avec du soutien à distance pour l'analyse des données, des entretiens avec les administrateurs et leurs nombreux prestataires.
+| BS14 | Journalistes de rédaction           | Construisent l'information au sein des locaux de TV5 Monde                                       | 35:01 : Courir dans les couloirs en étant poursuivis par des caméramens. Calfeutrer les vitres des salles de réunion parce qu'ils essaient de filmer à travers etc. Et là ça m'amène à parler d'une certaine antagonie des journalistes.
+| BS15 | Reporter                            | Se rendent sur le terrain pour ramener l'info à TV5 Monde                                      | 18:32 : récupérer des contenus multimédia qui sont envoyés par les journalistes sur le terrain
+| BS16 | Serveur multimédia                  | Permet au reporter de déposer leurs rushes                                                     | 18:32 : il a découvert un serveur qui chez TV5 est utilisé pour récupérer des contenus multimédia qui sont envoyés par les journalistes sur le terrain. Soit avec leur smartphone soit avec n'importe quelle connexion internet, ils peuvent envoyer une vidéo, du son etc. De façon très simple et ce serveur va être chargé de les transmettre ensuite à la régie de TV5. Malheureusement ce serveur exposait aussi son port RDP sur internet et la machine était configurée avec le compte par défaut pour cette application.
+|===
+
+== Mesures existantes
+.Inventaire des mesures existantes
+[options="header",cols="1,3,5,6"]
+|===
+| Id  | Mesure en place                             | Justification                                                                              | Extrait
+| ME1 | Logs TACACS exhaustives                     | Permet de tracer et d'auditer l'activité des utilisateurs connectés aux équipements réseau | 02:56 : Et immédiatement, les personnels de TV5, les administrateurs, vont nous présenter des extraits de LogTacAcs qui vont clairement expliciter le côté malveillant de l'incident dans le sens où on va avoir des commandes de suppression de firmware, des commandes qui sont mises au point.
+| ME2 | Filtrage par défaut du trafic               | Évite des appels non désirés, bien que par défaut                                          | 46:20 : on repère leur pare-feu tout neuf
+| ME3 | Gestion des accès et des autorisations (AD) | Les accès et autorisation sont gérés par des administrateurs                               | 52:55 : Active Directory Control Path qui est l'outil qu'on utilise ici pour récupérer toute la base de données de l'Actif Directory et graffer les permissions
+| ME4 | Accès administrateur externe par VPN IPsec  | Sécurise l'accès au réseau par le prestataire                                              | 55:47 : L'administration était possible depuis un vpn IPSec qui lui n'était authentifié que par un mot de passe simple
+|===
+
+
+== Vulnérabilités
+.Inventaire des vulnérabilités identifiées
+[options="header",cols="1,3,5,6"]
+|===
+| Id   | Vulnérabilité                                                                     | Justification                                                                                                                                                                                                | Extrait
+| VU1  | Comptes par défaut oubliés                                                        | Permet de se logger sur des équipement en testant les credentials disponible dans les doc fabriquants                                                                                                        | 18:52 : Malheureusement ce serveur exposait aussi son port RDP sur internet et *la machine était configurée avec le compte par défaut* pour cette application. +
+20:59 : Ces applications sont à nouveau configurées avec des comptes par défaut qui n'ont pas été changées par l'intégrateur et on va avoir notre attaquant qui va simplement à nouveau déployer son rat sur ces machines. +
+47:32 : Ces comptes qui ont été déployés lors de l'installation des équipements ont été oubliés par les équipes. Ou la passation n'a pas été faite. Et l'attaquant finalement s'en est servi.
+| VU2  | RDP exposé directement sur le serveur multimédia                                  | Permet l'accès distant à cet équipement                                                                                                                                                                      | 18:52 : Malheureusement *ce serveur exposait aussi son port RDP* sur internet et la machine était configurée avec le compte par défaut pour cette application.
+| VU3  | VPN IPSec d'accès prestataire en authentification faible                          | Brute Force possible du mot de passe                                                                                                                                                                         | 55:47 : l'administration était possible depuis un vpnpsec qui lui n'était authentifié que par un mot de passe simple et des équipements qui présentaient des configurations dangereuses
+| VU4  | Absence de filtrage entre réseau bureautique et serveurs                          | Ne permet pas gérer les IP:ports autorisés à entrer/sortir de ces zones                                                                                                                                      | 55:32 : Absence de filtrage entre les post clients et serveurs
+| VU5  | Absence de réseau d’administration Active Directory dédié                         | Risque d'écoute des actions administrateur ou de prise de contrôle d'un compte administrateur depuis un équipement de la zone métier ou serveur                                                              | 55:41 : C'est quelque chose que l'ANSI pousse à faire. Mais c'est quelque chose qui est répandu. Il y a très rarement un réseau dédié.
+| VU6  | Externalisation                                                                   | Perte de connaissance interne affaiblissant la capacité de décision et de réaction de l'entreprise                                                                                                           | 41:43 : J'en viens à faire un petit point sur l'externalisation dans ce cas de figure TV5 avait énormément de prestataires et perdait beaucoup la maîtrise. Cette perte de maîtrise quand on externalise notre infogérance implique naturellement une perte de connaissances en interne.C'est quelque chose qui est inévitable. Et l'urgence de l'incident rend cette perte de connaissances très problématique +
+42:10 : Gardez également à l'esprit que pour des décisions de sécurité, on ne peut pas faire confiance aux prestataires pour prendre des bonnes décisions pour sa propre sécurité.
+| VU7  | Firewall permissif                                                                | Absence de filtrage d'appel non désiré facilitant ainsi l'entrée d'un attaquant                                                                                                                              | 46:26 : Sachez que ce pare-feu, en fait, il était placé en coeur de réseau. Mais, dedans, il n'y avait aucune règle de filtrage, ou peut-être au maximum deux règles de filtrage.
+| VU8  | Durcissement du parc lacunaire                                                    | Les configurations des postes sont peu ou pas durcies et les mises à jour de sécurité peuvent ne pas être appliquées, augmentant le risque d'exploitation de vulnérabilité OS et software sur les postes. | 55:56 : Autre point il y avait un durcissement du parc qui était lacunaire et qui ne dispose pas d'équivalent des GPO pour pouvoir les paramétrer
+| VU9  | Sur-utilisation du compte de gestionnaire de domaine                              | Augmente la surface de vulnérabilité de l'AD. Si un des comptes ayant les droits de gestion du domaine est compromis, alors tout l'AD l'est.                                                                 | 56:23 : Toutes les actions de gestion étaient faites en tant qu'administrateur de domaine
+| VU10 | Absence de masquage des informations sensibles dans la documentation technique   | Documenter un mot de passe permet à un attaquant de l'utiliser                                                                                                                                               | 22:42 : Maintenant l'attaquant va s'intéresser principalement au wiki de la DSI de TV5 sur lequel il stocke toutes leurs informations et il va également utiliser abondamment la messagerie pour faire des recherches sur des mots clés. Il va chercher Telnet, SSH, compte, passe, Cisco, VPN, MKV, vidéo, on voit qu'il s'intéresse aussi très tôt au métier de TV5, il n'est pas là par hasard. Et il va effectivement avoir ses recherches qui vont être particulièrement réussies c'est à dire qu'il va retrouver tout un ensemble de documents qui vont contenir non seulement les adresses IP des équipements réseaux mais les schémas d'architecture et les comptes pour y accéder, des comptes privilégiés pour y accéder.
+
+|===
+
+== Synthèse des vulnérabilités et mesures par bien support
+.Synthèse des vulnérabilités et mesures par bien support
+[options="header",cols="3,3,2,2,6"]
+|===
+| Bien support                               | Catégorie    | Mesures existantes | Vulnérabilités     | Justifications
+| BS1 - Messagerie Interne                   | Logiciel     |                    | VU10               | Le wiki et la messagerie ont été scannés pour identifier des équipements et récupérer des credentials utilisables. Aucune mesure de protection n'a été évoquée les concernants
+| BS2 - Wiki                                 | Logiciel     |                    | VU10               | Le wiki et la messagerie ont été scannés pour identifier des équipements et récupérer des credentials utilisables. Aucune mesure de protection n'a été évoquée les concernants
+| BS3 - Réseau de diffusion                  | Matériel     |                    |                    | RAS
+| BS4 - Firewall principal                   | Matériel     | ME2                | VU7                | Le firewall principal ne filtre pas réellement le traffic bien qu'il soit présent pour cela.
+| BS5 - Firewall secondaire                  | Matériel     | ME2                | VU7                | Ce firewall, en plus d'être superflu, présente un risque accru d'offrir des règles différentes du firewall principal et de permettre un accès moins sécurisé. Néanmoins, dans le cas décrit, l'absence de filtrage effectif vaut pour les deux firewall.
+| BS6 - AD/Contrôleur de domaine             | Logiciel     | ME3                | VU5, VU9           | Le contrôleur de domaine n'est pas assez isolé au sein du réseau. Les comptes pouvant le gérer sont trop nombreux.
+| BS7 - VPN                                  | Logiciel     | ME4                | VU3                | L'accès VPN en authentification simple a permis à l'attaquant de se connecter au réseau.
+| BS8 - Poste de travail                     | Matériel     | ME3                | VU8                | L'attaquant se crée un compte localAdministrator dès le début pour s'affranchir des difficultés de renouvellement de mot passe et garder la main sur le domaine. Et la GPO défaillante lui permet de déposer un NJRAT sur une machine sans qu'aucune alerte ne soit émise.
+| BS9 - Switchs/routeurs                     | Réseau       | ME1 ?              |                    | Les logs TACACS sont identifiés comme une grande aide au forensic.
+| BS10 - Compte d'administration prestataire | Logiciel     | ME3, ME4           | VU3, VU5, VU9      | Une fois l'accès à ce compte obtenu depuis internet, la porte était grande ouverte sur l'AD.
+| BS11 - Serveurs ESX/VM                     | Logiciel     |                    |                    | RAS
+| BS12 - Prestataire Externe                 | Organisation |                    | VU6                | Oublis de configuration, documentation incluant les mots de passe, architecture non maîtrisée et accès spécifique non sécurisé. Dans ce cas d'étude, l'absence de maîtrise de la prestation a contribué à la réussite de l'attaque.
+| BS13 - Administrateurs internes            | Organisation |                    | VU6                | Ils n'ont plus une maîtrise et une connaissance suffisante du SI
+| BS14 - Journalistes de rédaction           | Organisation |                    |                    | RAS
+| BS15 - Reporter                            | Organisation |                    |                    | RAS
+| BS16 - Serveur multimédia                  | Logiciel     |                    | VU1, VU2, VU4, VU7 | L'accès à cet équipement en RDP, aurait dû être filtré par le firewall. La présence d'un compte par défaut à permis à l'attaquant d'entrer dessus. Aussi, un cloisonnement réseau aurait évité une intrusion plus loin dans le système.
+|===
+
+[TIP]
+====
+Pour la catégorie de bien support, nous choisissons parmi les suivantes :
+
+- Matériel
+- Logiciel
+- Réseau
+- Organisation
+- Locaux
+====
+
+NOTE: Les logs TACACS sont évoqués dans la vidéo. Cependant, rien ne permet d'identifier sur quels équipements cette mesure est mise en application.
+Via une recherche rapide, il semblerait que cela concerne les équipements réseau. Dans un cas concret, ce point serait à travailler avec l'organisation auditée.

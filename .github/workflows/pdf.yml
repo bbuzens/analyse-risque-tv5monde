@@ -1,0 +1,30 @@
+name: PDF
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Installer Asciidoctor
+        run: gem install --no-document asciidoctor-pdf asciidoctor-kroki
+      - name: Générer le PDF
+        run: |
+          asciidoctor-pdf -r asciidoctor-kroki \
+            -a kroki-server-url=https://kroki.io \
+            -a allow-uri-read \
+            --failure-level WARN \
+            risques_tp1.adoc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: analyse-risque-tv5monde
+          path: risques_tp1.pdf
